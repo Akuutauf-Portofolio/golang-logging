@@ -1,0 +1,91 @@
+pengenalan logging 
+- log file adalah file yang berisikan informasi kejadian dari sebuah sistem
+- biasanya dalam log file, terdapat informasi waktu kejadian dan pesan kejadian
+- logging adalah aksi menamabah informasi log ke log file
+- logging sudah menjadi standar industri untuk menampilkan informasi yang terjadi di aplikasi yang kita buat
+- logging bukan hanya untuk menampilkan informasi, kadang digunakan untuk proses debugging ketika terjadi masalah di aplikasi kita
+
+golang logging
+- golang sebenarnya bisa menggunakan package log untuk melakukan logging
+- namun fiturnya terbatas, oleh karena itu kebanyakan tidak menggunakannya
+- sehingga kita nanti akan menggunakan library, bukan menggunakan package log
+
+logging library
+- logrus
+- zap
+- zerolog
+
+logrus 
+- pada pembelajaran ini nantinya akan menggunakan library logrus
+- logrus adalah library logging untuk golang yang saat ini paling populer
+- referensi library nya : https://github.com/sirupsen/logrus
+- install library : go get github.com/sirupsen/logrus
+
+logger
+- adalah struct utama pada logrus untuk melakukan logging
+- untuk membuat logger, kita bisa menggunakan function New() pada package logrus
+- dan hasil dari function New() adalah sebuah pointer logger
+
+level 
+- dalam logging, hal yang paling penting adalah level
+- level adalah penentuan prioritas atau jenis dari sebuah kejadian
+- level itu dimulai dari level terendah sampai level tertinggi
+- logrus mendukung banyak sekali level
+- level nya diantaranya lain 
+
+    NO  |   Level   |   Function        |   Keterangan
+    1   |   Trace   |   logger.Trace()  |   -
+    2   |   Debug   |   logger.Debug()  |   -
+    3   |   Info    |   logger.Info()   |   -
+    4   |   Warning |   logger.Warn()   |   -
+    5   |   Error   |   logger.Error()  |   -
+    6   |   Fatal   |   logger.Fatal()  |   Memanggil os.Exit(1) setelah logging
+    7   |   Panic   |   logger.Panic()  |   Memanggil panic() setelah loggin
+
+logging level 
+- kenapa loging dengan level trace dan debug tidak keluar di console
+- karena secara default, logging level yang digunakan adalah info, artinya hanya memprioritaskan level info keatas yang di log / di tampilkan
+- untuk mengubah logging level, kita bisa gunakan logger.SetLevel() : akan memulai dari level logging mana hingga keatasnya
+
+output
+- secara default, output tujuan log yang dikirim via logrus adalah ke console
+- kadang programmer, mencatat log ke dalam tujuan lain seperti file atau database
+- output logger adalah io.Writer, jadi kita bisa menggunakan io.Writer dari golang atau membuat sendiri mengikuti kontrak io.Writer
+
+formatter
+- saat logger mengirim data ke output, log log yang kita kirim akan diformat menggunakan object formatter
+- logrus secara default memiliki 2 jenis formatter
+- TextFormatter, yang default saat ini digunakan oleh logrus
+- JSONFormatter, yang bisa digunakan untuk memformat pesan log menjadi data JSON
+- untuk mengubah formatter, kita bisa menggunakan function logger.SetFormatter()
+
+field
+- saat kita mengirim informasi log, kadan kita ingin menambahkan / menyisipkan sesuatu di log
+- seperti contoh, kita ingin menambahkan siapa yang login di lognya
+- cara menual kita bisa menambahkan informasi di message nya, tapi logrus menyediakan cara yang lebih baik, yaitu menggunakan fitur field
+- dengan fitur field, kita bisa menabahkan field tambahan di informasi log yang kita kirim
+- sebelum melakukan logging, kita bisa gunakan function logger.WithField() untuk menambahkan field yang kita inginkan
+
+fields
+- atau, kita juga bisa langsung memasukkan beberapa field dengan menggunakan fields
+- fields adalah alias untuk map[string]interface{}
+- caranya kita bisa menggunakan function logger.WithFields()
+
+entry 
+- entry adalah sebuah struct representasi dari log yang kita kirim menggunakan logrus logger
+- setiap log yang kita kirim, maka akan dibuatkan object entry
+- contoh nya ketika kita membuat formatter sendiri, maka parameter yang kita dapat untuk melakukan formatting bukanlah string message, melainkan object entry
+- referensi : https://pkg.go.dev/github.com/sirupsen/logrus
+- untuk membuat entry, kita bisa menggunakan function logrus.NewEntry()
+
+hook
+- hook adalah sebuah struct yang bisa kita tambahkan ke dalam logger sebagai callback yang akan dieksekusi ketika terdapat kejadian log untuk level tertentu
+- contoh nya misal, ketika ada log error, kita ingin mengirimkan notifikasi via chat ke programmer dan lain lain
+- kita bisa menambahkan hook ke logger dengan menggunakan function logger.AddHook()
+- dan kita juga bisa menambahkan lebih dari satu hook ke logger
+
+singleton 
+- logrus sendiri memiliki singleton object untuk logger, sehingga kita tidak perlu membuat object logger sendiri
+- namun artinya, jika kita ubah data logger singleton tersebut, maka secara otomatis yang menggunakan logger tersebut akan berubah
+- secara default, logger singleton yang ada di logrus menggunakan TextFormatter dan info level
+- cara menggunakan logger singleton ini, kita bisa langsung menggunakan package logrus nya saja
